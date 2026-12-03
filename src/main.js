@@ -12,6 +12,7 @@ const input = document.querySelector("#url");
 const frame = document.querySelector("#proxy-frame");
 const currentUrl = document.querySelector("#current-url");
 let controller;
+let proxyFrame;
 let activeTransportKind;
 let transportChangeSequence = 0;
 
@@ -103,6 +104,9 @@ async function initialize() {
     scramjetConfig: defaultConfigDev
   });
   await controller.wait();
+  // Scramjet only routes requests for frames registered with the controller.
+  // Assigning iframe.src directly bypasses this registration entirely.
+  proxyFrame = controller.createFrame(frame);
   activeTransportKind = selectedKind;
   transportSelect.disabled = false;
   setStatus("Proxy ready · Wisp connected", "ready");
@@ -131,16 +135,20 @@ transportSelect.addEventListener("change", async () => {
   }
 });
 
-function navigate(value) {
+async function navigate(value) {
   try {
     errorBox.textContent = "";
     const target = normalizeUrl(value);
-    if (!controller) throw new Error("Proxy is still initializing.");
+    if (!controller || !proxyFrame) throw new Error("Proxy is still initializing.");
+    setStatus("Loading page…");
+    await proxyFrame.go(target);
     currentUrl.textContent = target;
     input.value = target;
-    frame.src = controller.prefix + encodeURIComponent(target);
     document.querySelector("#browser").classList.add("visible");
+    setStatus("Proxy ready · Wisp connected", "ready");
   } catch (error) {
+    console.error("[NOVA Proxy] navigation failed:", error);
+    setStatus("Page failed to load", "error");
     errorBox.textContent = error.message || String(error);
   }
 }
