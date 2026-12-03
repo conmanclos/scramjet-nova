@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080a0d">
+    <title>NOVA Proxy</title>
+    <link rel="stylesheet" href="/src/style.css">
+    <script src="/scramjet/scramjet.js"></script>
+    <script src="/controller/controller.api.js"></script>
+    <script src="/utils/scramjet-utils.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="NOVA home">NOVA<span> / PROXY</span></a>
+        <div class="top-controls"><label for="transport">TRANSPORT</label><select id="transport" aria-label="Proxy transport"><option value="libcurl">Libcurl (Wisp v1)</option><option value="epoxy" selected>Epoxy (Wisp v2)</option></select><button id="retry-connection" class="retry-button" type="button">RETRY</button><div class="status"><i id="status-dot"></i><span id="status-text">Starting proxy…</span></div></div>
+      </header>
+      <section class="workspace">
+        <div class="hero">
+          <p class="eyebrow">SCRAMJET 2 · LOCAL CLIENT</p>
+          <h1>Browse without<br><span>the boundaries.</span></h1>
+          <p class="sub">A browser-based proxy client connected to your existing Wisp service.</p>
+          <form id="go-form" class="omnibox">
+            <input id="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="Search or enter a URL…" aria-label="Search or enter a URL">
+            <button type="submit" aria-label="Go">↗</button>
+          </form>
+          <p class="hint">Enter a website address or a search query.</p>
+          <div id="error" class="error" role="status"></div>
+        </div>
+        <section class="browser" id="browser">
+          <div class="browser-bar">
+            <span class="browser-label">BROWSER</span>
+            <span id="current-url" class="current-url">New tab</span>
+            <button id="home" class="home-button" type="button">NEW TAB</button>
+          </div>
+          <iframe id="proxy-frame" title="Proxied website" referrerpolicy="no-referrer" allow="clipboard-read; clipboard-write; fullscreen; autoplay; encrypted-media; picture-in-picture"></iframe>
+        </section>
+      </section>
+      <footer>LOCAL DEVELOPMENT · EXISTING WISP ENDPOINT · NO NEW SERVER</footer>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

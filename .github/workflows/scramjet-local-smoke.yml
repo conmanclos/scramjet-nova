@@ -1,0 +1,66 @@
+name: Scramjet local asset smoke test
+
+on:
+  push:
+    branches:
+      - feat/local-wrangler-scramjet
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-serve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install packages (extract npm tarballs)
+        run: npm install
+      - name: Run repository tests
+        run: npm test
+      - name: Build and copy Scramjet browser assets
+        run: npm run build
+      - name: Verify extracted assets exist
+        run: |
+          set -eu
+          test -s dist/scramjet/scramjet.js
+          test -s dist/scramjet/scramjet.wasm
+          test -s dist/controller/controller.api.js
+          test -s dist/controller/controller.inject.js
+          test -s dist/controller/controller.sw.js
+          test -s dist/utils/scramjet-utils.js
+      - name: Serve with local Wrangler and verify MIME types
+        run: |
+          set -eu
+          npx wrangler pages dev dist --ip 127.0.0.1 --port 8788 > /tmp/wrangler-pages.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:8788/ >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat /tmp/wrangler-pages.log
+            exit 1
+          fi
+          check_type() {
+            path="$1"
+            expected="$2"
+            headers="$(curl -fsSI "http://127.0.0.1:8788$path")"
+            printf '%s\n' "$headers"
+            printf '%s\n' "$headers" | grep -i '^content-type:' | grep -qi "$expected"
+          }
+          check_type /scramjet/scramjet.js 'javascript'
+          check_type /scramjet/scramjet.wasm 'application/wasm'
+          check_type /controller/controller.api.js 'javascript'
+          check_type /controller/controller.inject.js 'javascript'
+          check_type /controller/controller.sw.js 'javascript'
+          check_type /utils/scramjet-utils.js 'javascript'
+          check_type /sw.js 'javascript'
