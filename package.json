@@ -3,7 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "NOVA Scramjet proxy client dependencies",
+  "description": "Local NOVA Scramjet proxy using the existing Wisp endpoint",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "wrangler:local": "npm run build && npx --yes wrangler@latest pages dev dist --ip 127.0.0.1 --port 8788"
+  },
   "dependencies": {
     "@mercuryworkshop/epoxy-tls": "2.1.20-1",
     "@mercuryworkshop/epoxy-transport": "3.0.2",
@@ -14,5 +20,9 @@
     "@mercuryworkshop/scramjet-controller": "0.1.0",
     "@mercuryworkshop/scramjet-utils": "0.1.0",
     "@mercuryworkshop/wisp-js": "0.5.4"
+  },
+  "devDependencies": {
+    "vite": "7.3.1",
+    "vite-plugin-static-copy": "3.1.6"
   }
 }
