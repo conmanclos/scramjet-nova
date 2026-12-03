@@ -11,10 +11,13 @@ A local Scramjet 2.1 browser client with selectable Libcurl and Epoxy transports
 
 ```sh
 npm install
+npm test
 npm run dev
 ```
 
 Open http://127.0.0.1:4173.
+
+Run `npm test` for six built-in Node smoke checks covering the package versions, JavaScript syntax, transport selection, vendor assets, service-worker routing, and local-only Wrangler command.
 
 The `predev` script copies the Scramjet and controller browser assets from the installed packages into ignored local `public/` folders before Vite starts.
 
