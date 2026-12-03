@@ -156,8 +156,13 @@ transportSelect.addEventListener("change", () => {
 
 retryButton.addEventListener("click", () => {
   if (isConnecting) return;
-  connectTransport(transportSelect.value).catch((error) => {
+  const retry = serviceWorkerRegistration
+    ? connectTransport(transportSelect.value)
+    : initialize();
+  retry.catch((error) => {
     console.warn("[NOVA Proxy] connection retry failed:", error);
+    transportSelect.disabled = false;
+    retryButton.disabled = false;
   });
 });
 
