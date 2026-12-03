@@ -44,3 +44,10 @@ test("root service worker imports controller runtime and only routes Scramjet re
   assert.match(sw, /shouldRoute\(event\)/);
   assert.match(sw, /route\(event\)/);
 });
+
+test("Libcurl and Epoxy use their distinct existing Wisp routes", async () => {
+  const source = await read("src/main.js");
+  assert.match(source, /libcurl:\s*"wss:\/\/novawisp\.duckdns\.org\/wisp-[a-f0-9]+\//);
+  assert.match(source, /epoxy:\s*"wss:\/\/novawisp\.duckdns\.org\/epoxy-[a-f0-9]+\//);
+  assert.match(source, /wisp:\s*WISP_URLS\[kind\]/);
+});
