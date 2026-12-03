@@ -23,16 +23,23 @@ test("application and setup scripts parse as JavaScript modules", async () => {
   }
 });
 
-test("loads only the selected transport and supports runtime switching", async () => {
+test("loads the selected transport and can recover from a failed first connection", async () => {
   const source = await read("src/main.js");
+  const html = await read("index.html");
   assert.match(source, /await import\("@mercuryworkshop\/epoxy-transport"\)/);
   assert.match(source, /await import\("@mercuryworkshop\/libcurl-transport"\)/);
   assert.match(source, /controller\.setTransport\(transport\)/);
   assert.match(source, /controller\.createFrame\(frame\)/);
-  assert.match(source, /await proxyFrame\.go\(target\)/);\n  assert.match(source, /retryButton\.addEventListener\("click"/);\n  assert.match(source, /connectTransport\(transportSelect\.value\)/);\n  assert.match(source, /Wisp connection failed · retry or switch transport/);
+  assert.match(source, /await proxyFrame\.go\(target\)/);
+  assert.match(source, /retryButton\.addEventListener\("click"/);
+  assert.match(source, /transportSelect\.addEventListener\("change"/);
+  assert.match(source, /connectTransport\(transportSelect\.value\)/);
+  assert.match(source, /Wisp connection failed · retry or switch transport/);
+  assert.match(html, /id="retry-connection"/);
   assert.doesNotMatch(source, /frame\.src\s*=\s*controller\.prefix/);
   assert.equal((source.match(/await transport\.init\(\)/g) || []).length, 1);
   assert.match(source, /wss:\/\/novawisp\.duckdns\.org\/wisp-/);
+  assert.match(source, /wss:\/\/novawisp\.duckdns\.org\/epoxy-/);
 });
 
 test("copies and verifies all Scramjet runtime assets before dev and build", async () => {
