@@ -1,5 +1,3 @@
-import LibcurlClient from "@mercuryworkshop/libcurl-transport";
-import EpoxyClient from "@mercuryworkshop/epoxy-transport";
 import { defaultConfigDev } from "@mercuryworkshop/scramjet";
 import { Controller } from "@mercuryworkshop/scramjet-controller";
 
@@ -14,16 +12,20 @@ const input = document.querySelector("#url");
 const frame = document.querySelector("#proxy-frame");
 const currentUrl = document.querySelector("#current-url");
 let controller;
+let transportChangeSequence = 0;
 
 function setStatus(message, state = "pending") {
   statusText.textContent = message;
   statusDot.dataset.state = state;
 }
 
-function makeTransport(kind) {
-  return kind === "epoxy"
-    ? new EpoxyClient({ wisp: WISP_URL })
-    : new LibcurlClient({ wisp: WISP_URL });
+async function makeTransport(kind) {
+  // Load only the selected WebAssembly transport; don't download both at startup.
+  const module = kind === "epoxy"
+    ? await import("@mercuryworkshop/epoxy-transport")
+    : await import("@mercuryworkshop/libcurl-transport");
+  const Transport = module.default;
+  return new Transport({ wisp: WISP_URL });
 }
 
 function normalizeUrl(value) {
@@ -61,20 +63,33 @@ async function initialize() {
   setStatus("Registering service worker…");
   const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
   const sw = await getActiveServiceWorker(registration);
-  if (!sw) throw new Error("No active service worker controls this page.");
 
-  setStatus("Connecting to Wisp…");
+  setStatus("Loading " + (transportSelect.value === "epoxy" ? "Epoxy" : "Libcurl") + " transport…");
+  const transport = await makeTransport(transportSelect.value);
   controller = new Controller({
     serviceworker: sw,
-    transport: makeTransport(transportSelect.value),
+    transport,
     scramjetConfig: defaultConfigDev
   });
   await controller.wait();
   setStatus("Proxy ready", "ready");
 }
 
-transportSelect.addEventListener("change", () => {
-  if (controller) controller.setTransport(makeTransport(transportSelect.value));
+transportSelect.addEventListener("change", async () => {
+  if (!controller) return;
+  const sequence = ++transportChangeSequence;
+  const selected = transportSelect.value;
+  setStatus("Switching to " + (selected === "epoxy" ? "Epoxy" : "Libcurl") + "…");
+  try {
+    const transport = await makeTransport(selected);
+    if (sequence !== transportChangeSequence) return;
+    controller.setTransport(transport);
+    setStatus("Proxy ready", "ready");
+  } catch (error) {
+    if (sequence !== transportChangeSequence) return;
+    setStatus("Transport switch failed", "error");
+    errorBox.textContent = error.message || String(error);
+  }
 });
 
 function navigate(value) {
