@@ -19,7 +19,8 @@ let controller;
 let proxyFrame;
 let activeTransportKind;
 let connectionSequence = 0;
-let isConnecting = false;\nlet serviceWorkerRegistration;
+let isConnecting = false;
+let serviceWorkerRegistration;
 
 function setStatus(message, state = "pending") {
   statusText.textContent = message;
