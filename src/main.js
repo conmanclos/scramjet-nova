@@ -1,7 +1,10 @@
 import { defaultConfigDev } from "@mercuryworkshop/scramjet";
 import { Controller } from "@mercuryworkshop/scramjet-controller";
 
-const WISP_URL = "wss://novawisp.duckdns.org/wisp-94f2f80450ee1f9b835fa5ec6d17ba917580295371a5d9dfcf72b6364686b6ed/";
+const WISP_URLS = {
+  libcurl: "wss://novawisp.duckdns.org/wisp-94f2f80450ee1f9b835fa5ec6d17ba917580295371a5d9dfcf72b6364686b6ed/",
+  epoxy: "wss://novawisp.duckdns.org/epoxy-5bd241801aaf101de1eb2112f6cb914daddff0764a75fbe35f9fe4379484577f/"
+};
 
 const transportSelect = document.querySelector("#transport");
 const statusText = document.querySelector("#status-text");
@@ -25,7 +28,7 @@ async function makeTransport(kind) {
   const module = kind === "epoxy"
     ? await import("@mercuryworkshop/epoxy-transport")
     : await import("@mercuryworkshop/libcurl-transport");
-  return new module.default({ wisp: WISP_URL });
+  return new module.default({ wisp: WISP_URLS[kind] });
 }
 
 function normalizeUrl(value) {
