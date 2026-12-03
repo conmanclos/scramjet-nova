@@ -12,6 +12,7 @@ const input = document.querySelector("#url");
 const frame = document.querySelector("#proxy-frame");
 const currentUrl = document.querySelector("#current-url");
 let controller;
+let activeTransportKind;
 let transportChangeSequence = 0;
 
 function setStatus(message, state = "pending") {
@@ -64,31 +65,43 @@ async function initialize() {
   const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
   const sw = await getActiveServiceWorker(registration);
 
-  setStatus("Loading " + (transportSelect.value === "epoxy" ? "Epoxy" : "Libcurl") + " transport…");
-  const transport = await makeTransport(transportSelect.value);
+  transportSelect.disabled = true;
+  const selectedKind = transportSelect.value;
+  setStatus("Loading " + (selectedKind === "epoxy" ? "Epoxy" : "Libcurl") + " transport…");
+  const transport = await makeTransport(selectedKind);
+  setStatus("Connecting to Wisp…");
+  await transport.init();
   controller = new Controller({
     serviceworker: sw,
     transport,
     scramjetConfig: defaultConfigDev
   });
   await controller.wait();
-  setStatus("Proxy ready", "ready");
+  activeTransportKind = selectedKind;
+  transportSelect.disabled = false;
+  setStatus("Proxy ready · Wisp connected", "ready");
 }
 
 transportSelect.addEventListener("change", async () => {
   if (!controller) return;
   const sequence = ++transportChangeSequence;
   const selected = transportSelect.value;
+  transportSelect.disabled = true;
   setStatus("Switching to " + (selected === "epoxy" ? "Epoxy" : "Libcurl") + "…");
   try {
     const transport = await makeTransport(selected);
+    await transport.init();
     if (sequence !== transportChangeSequence) return;
     controller.setTransport(transport);
-    setStatus("Proxy ready", "ready");
+    activeTransportKind = selected;
+    setStatus("Proxy ready · Wisp connected", "ready");
   } catch (error) {
     if (sequence !== transportChangeSequence) return;
+    transportSelect.value = activeTransportKind;
     setStatus("Transport switch failed", "error");
     errorBox.textContent = error.message || String(error);
+  } finally {
+    transportSelect.disabled = false;
   }
 });
 
