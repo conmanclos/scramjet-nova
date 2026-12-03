@@ -42,6 +42,7 @@ test("loads the selected transport and can recover from a failed first connectio
   assert.doesNotMatch(source, /Proxy ready · Wisp connected/);
   assert.match(source, /transportSelect\.value = activeTransportKind/);
   assert.match(html, /id="retry-connection"/);
+  assert.match(html, /option value="epoxy" selected/);
   assert.doesNotMatch(source, /frame\.src\s*=\s*controller\.prefix/);
   assert.equal((source.match(/await transport\.init\(\)/g) || []).length, 1);
   assert.match(source, /wss:\/\/novawisp\.duckdns\.org\/wisp-/);
