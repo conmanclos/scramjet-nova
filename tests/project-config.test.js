@@ -27,7 +27,7 @@ test("loads the selected transport and can recover from a failed first connectio
   const source = await read("src/main.js");
   const html = await read("index.html");
   assert.match(source, /await import\("@mercuryworkshop\/epoxy-transport"\)/);
-  assert.match(source, /await import\("@mercuryworkshop\/libcurl-transport"\)/);
+  assert.match(source, /await import\("@mercuryworkshop\/libcurl-transport"\)/);\n  assert.match(source, /options\.wisp_v2 = true/);
   assert.match(source, /controller\.setTransport\(transport\)/);
   assert.match(source, /controller\.createFrame\(frame\)/);
   assert.match(source, /await proxyFrame\.go\(target\)/);
@@ -35,7 +35,7 @@ test("loads the selected transport and can recover from a failed first connectio
   assert.match(source, /serviceWorkerRegistration = await navigator\.serviceWorker\.register\("\/sw\.js"/);
   assert.match(source, /transportSelect\.addEventListener\("change"/);
   assert.match(source, /connectTransport\(transportSelect\.value\)/);
-  assert.match(source, /Wisp connection failed · retry or switch transport/);
+  assert.match(source, /Wisp connection failed · retry or switch transport/);\n  assert.match(source, /Transport ready · Wisp tested on first request/);\n  assert.match(source, /Page loaded · Wisp connection successful/);\n  assert.doesNotMatch(source, /Proxy ready · Wisp connected/);
   assert.match(source, /transportSelect\.value = activeTransportKind/);
   assert.match(html, /id="retry-connection"/);
   assert.doesNotMatch(source, /frame\.src\s*=\s*controller\.prefix/);
