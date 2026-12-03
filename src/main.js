@@ -41,22 +41,13 @@ function normalizeUrl(value) {
   return parsed.href;
 }
 
-async function waitForServiceWorker(registration) {
-  if (navigator.serviceWorker.controller) return navigator.serviceWorker.controller;
-  await new Promise((resolve, reject) => {
-    const timeout = setTimeout(() => {
-      reject(new Error("Service worker did not take control. Reload the page and try again."));
-    }, 12000);
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      clearTimeout(timeout);
-      resolve();
-    }, { once: true });
-    if (registration.active?.state === "activated" && navigator.serviceWorker.controller) {
-      clearTimeout(timeout);
-      resolve();
-    }
-  });
-  return navigator.serviceWorker.controller;
+async function getActiveServiceWorker(registration) {
+  await navigator.serviceWorker.ready;
+  const active = navigator.serviceWorker.controller ?? registration.active;
+  if (!active || active.state !== "activated") {
+    throw new Error("The Scramjet service worker did not activate. Check /sw.js and /controller/controller.sw.js.");
+  }
+  return active;
 }
 
 async function initialize() {
@@ -69,8 +60,7 @@ async function initialize() {
 
   setStatus("Registering service worker…");
   const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
-  await navigator.serviceWorker.ready;
-  const sw = await waitForServiceWorker(registration);
+  const sw = await getActiveServiceWorker(registration);
   if (!sw) throw new Error("No active service worker controls this page.");
 
   setStatus("Connecting to Wisp…");
