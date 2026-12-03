@@ -31,7 +31,9 @@ This runs the Vite production build and then serves `dist/` locally at http://12
 
 ## Existing endpoints
 
-- Wisp WebSocket: configured in `src/main.js` and used by both Libcurl and Epoxy.
+- Libcurl Wisp WebSocket: `wss://novawisp.duckdns.org/wisp-94f2f80450ee1f9b835fa5ec6d17ba917580295371a5d9dfcf72b6364686b6ed/`.
+- Epoxy Wisp WebSocket: `wss://novawisp.duckdns.org/epoxy-5bd241801aaf101de1eb2112f6cb914daddff0764a75fbe35f9fe4379484577f/`.
+- Each transport uses its own existing Wisp route; both are configured in `src/main.js`.
 - Existing Epoxy HTTPS URL: not used as a transport constructor URL. The Scramjet 2.x Epoxy client is instantiated with the Wisp WebSocket URL; the HTTPS URL would only be appropriate if it serves a compatible browser module or another documented HTTP API. The app currently bundles the pinned npm transport package locally instead of guessing at the HTTPS endpoint's contents.
 
 ## Dependency versions
