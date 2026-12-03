@@ -28,6 +28,7 @@ test("loads only the selected transport and supports runtime switching", async (
   assert.match(source, /await import\("@mercuryworkshop\/epoxy-transport"\)/);
   assert.match(source, /await import\("@mercuryworkshop\/libcurl-transport"\)/);
   assert.match(source, /controller\.setTransport\(transport\)/);
+  assert.equal((source.match(/await transport\.init\(\)/g) || []).length, 2);
   assert.match(source, /wss:\/\/novawisp\.duckdns\.org\/wisp-/);
 });
 
