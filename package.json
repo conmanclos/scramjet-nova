@@ -10,7 +10,8 @@
     "prebuild": "node scripts/copy-vendor.mjs",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "wrangler:local": "npm run build && wrangler pages dev dist --ip 127.0.0.1 --port 8788"
+    "wrangler:local": "npm run build && wrangler pages dev dist --ip 127.0.0.1 --port 8788",
+    "test": "node --test"
   },
   "dependencies": {
     "@mercuryworkshop/epoxy-transport": "3.0.2",
