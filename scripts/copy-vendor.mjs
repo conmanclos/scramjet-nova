@@ -2,7 +2,6 @@ import { cp, mkdir, rm, stat } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { scramjetPath } from "@mercuryworkshop/scramjet/path";
-import { controllerPath } from "@mercuryworkshop/scramjet-controller/path";
 
 const require = createRequire(import.meta.url);
 
@@ -15,7 +14,7 @@ const copies = [
   },
   {
     name: "Scramjet controller",
-    source: controllerPath,
+    source: dirname(require.resolve("@mercuryworkshop/scramjet-controller")),
     destination: resolve("public/controller"),
     required: ["controller.api.js", "controller.inject.js", "controller.sw.js"]
   },
