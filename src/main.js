@@ -21,12 +21,10 @@ function setStatus(message, state = "pending") {
 }
 
 async function makeTransport(kind) {
-  // Load only the selected WebAssembly transport; don't download both at startup.
   const module = kind === "epoxy"
     ? await import("@mercuryworkshop/epoxy-transport")
     : await import("@mercuryworkshop/libcurl-transport");
-  const Transport = module.default;
-  return new Transport({ wisp: WISP_URL });
+  return new module.default({ wisp: WISP_URL });
 }
 
 function normalizeUrl(value) {
@@ -45,10 +43,36 @@ function normalizeUrl(value) {
 }
 
 async function getActiveServiceWorker(registration) {
-  await navigator.serviceWorker.ready;
-  const active = navigator.serviceWorker.controller ?? registration.active;
+  // Do not prefer navigator.serviceWorker.controller: it may still be an older
+  // root-scope worker (for example, NOVA's previous sw.ts worker).
+  let worker = registration.installing ?? registration.waiting ?? registration.active;
+  if (!worker) {
+    throw new Error("The /sw.js registration has no installing, waiting, or active worker.");
+  }
+
+  if (worker.state !== "activated") {
+    await new Promise((resolve, reject) => {
+      const onStateChange = () => {
+        if (worker.state === "activated") {
+          worker.removeEventListener("statechange", onStateChange);
+          resolve();
+        } else if (worker.state === "redundant") {
+          worker.removeEventListener("statechange", onStateChange);
+          reject(new Error("The /sw.js worker became redundant before activation."));
+        }
+      };
+      worker.addEventListener("statechange", onStateChange);
+      onStateChange();
+    });
+  }
+
+  const active = registration.active;
   if (!active || active.state !== "activated") {
-    throw new Error("The Scramjet service worker did not activate. Check /sw.js and /controller/controller.sw.js.");
+    throw new Error("The /sw.js registration did not expose an activated worker.");
+  }
+  const workerUrl = new URL(active.scriptURL);
+  if (workerUrl.origin !== location.origin || workerUrl.pathname !== "/sw.js") {
+    throw new Error(`Wrong service worker controls the root scope: ${workerUrl.pathname}. Expected /sw.js.`);
   }
   return active;
 }
