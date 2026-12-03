@@ -120,6 +120,7 @@ async function connectTransport(kind) {
     setStatus("Proxy ready · Wisp connected", "ready");
   } catch (error) {
     if (sequence === connectionSequence) {
+      if (controller && activeTransportKind) transportSelect.value = activeTransportKind;
       setStatus("Wisp connection failed · retry or switch transport", "error");
       errorBox.textContent = error.message || String(error);
     }
