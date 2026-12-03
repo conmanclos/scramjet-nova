@@ -35,6 +35,7 @@ test("loads the selected transport and can recover from a failed first connectio
   assert.match(source, /transportSelect\.addEventListener\("change"/);
   assert.match(source, /connectTransport\(transportSelect\.value\)/);
   assert.match(source, /Wisp connection failed · retry or switch transport/);
+  assert.match(source, /transportSelect\.value = activeTransportKind/);
   assert.match(html, /id="retry-connection"/);
   assert.doesNotMatch(source, /frame\.src\s*=\s*controller\.prefix/);
   assert.equal((source.match(/await transport\.init\(\)/g) || []).length, 1);
