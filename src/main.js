@@ -19,7 +19,7 @@ let controller;
 let proxyFrame;
 let activeTransportKind;
 let connectionSequence = 0;
-let isConnecting = false;
+let isConnecting = false;\nlet serviceWorkerRegistration;
 
 function setStatus(message, state = "pending") {
   statusText.textContent = message;
@@ -99,7 +99,7 @@ async function connectTransport(kind) {
       controller.setTransport(transport);
     } else {
       const candidate = new Controller({
-        serviceworker: await getActiveServiceWorker(await navigator.serviceWorker.getRegistration("/")),
+        serviceworker: await getActiveServiceWorker(serviceWorkerRegistration),
         transport,
         config: {
           scramjetPath: "/scramjet/scramjet.js",
@@ -156,7 +156,7 @@ transportSelect.addEventListener("change", () => {
 
 retryButton.addEventListener("click", () => {
   if (isConnecting) return;
-  connectTransport(controller ? transportSelect.value : transportSelect.value).catch((error) => {
+  connectTransport(transportSelect.value).catch((error) => {
     console.warn("[NOVA Proxy] connection retry failed:", error);
   });
 });
@@ -193,7 +193,7 @@ form.addEventListener("submit", (event) => {
 });
 
 document.querySelector("#home").addEventListener("click", () => {
-  if (proxyFrame) proxyFrame.go("about:blank").catch(() => {});
+  frame.removeAttribute("src");
   currentUrl.textContent = "New tab";
   document.querySelector("#browser").classList.remove("visible");
   input.focus();
