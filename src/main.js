@@ -31,7 +31,9 @@ async function makeTransport(kind) {
   const module = kind === "epoxy"
     ? await import("@mercuryworkshop/epoxy-transport")
     : await import("@mercuryworkshop/libcurl-transport");
-  return new module.default({ wisp: WISP_URLS[kind] });
+  const options = { wisp: WISP_URLS[kind] };
+  if (kind === "epoxy") options.wisp_v2 = true;
+  return new module.default(options);
 }
 
 function normalizeUrl(value) {
@@ -117,7 +119,7 @@ async function connectTransport(kind) {
 
     activeTransportKind = kind;
     transportSelect.value = kind;
-    setStatus("Proxy ready · Wisp connected", "ready");
+    setStatus("Transport ready · Wisp tested on first request", "ready");
   } catch (error) {
     if (sequence === connectionSequence) {
       if (controller && activeTransportKind) transportSelect.value = activeTransportKind;
@@ -186,7 +188,7 @@ async function navigate(value) {
     currentUrl.textContent = target;
     input.value = target;
     document.querySelector("#browser").classList.add("visible");
-    setStatus("Proxy ready · Wisp connected", "ready");
+    setStatus("Page loaded · Wisp connection successful", "ready");
   } catch (error) {
     console.error("[NOVA Proxy] navigation failed:", error);
     setStatus("Page failed to load", "error");
