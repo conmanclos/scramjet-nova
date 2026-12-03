@@ -143,9 +143,9 @@ async function initialize() {
   }
 
   setStatus("Registering service worker…");
-  const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
-  await registration.update();
-  await getActiveServiceWorker(registration);
+  serviceWorkerRegistration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+  await serviceWorkerRegistration.update();
+  await getActiveServiceWorker(serviceWorkerRegistration);
   await connectTransport(transportSelect.value);
 }
 
