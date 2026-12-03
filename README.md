@@ -17,9 +17,9 @@ npm run dev
 
 Open http://127.0.0.1:4173.
 
-Run `npm test` for six built-in Node smoke checks covering the package versions, JavaScript syntax, transport selection, vendor assets, service-worker routing, and local-only Wrangler command.
+Run `npm test` for Node regression checks covering pinned package versions, runtime extraction, script load order, controller asset paths, and service-worker routing. The GitHub Actions smoke test additionally builds the app, serves it through local Wrangler Pages, and checks the returned JavaScript and WebAssembly MIME types.
 
-The `predev` script copies the Scramjet and controller browser assets from the installed packages into ignored local `public/` folders before Vite starts.
+`npm install` downloads and extracts the pinned Scramjet npm packages into `node_modules`. The `predev` and `prebuild` hooks then copy the core, controller, and utilities browser distributions into ignored `public/scramjet/`, `public/controller/`, and `public/utils/` folders. They fail immediately if any required runtime file is missing or empty; Vite then carries those files into `dist/`.
 
 ## Run through local Wrangler Pages
 
