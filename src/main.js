@@ -4,7 +4,7 @@ import { defaultConfigDev } from "@mercuryworkshop/scramjet";
 import { Controller } from "@mercuryworkshop/scramjet-controller";
 
 const WISP_URL = "wss://novawisp.duckdns.org/wisp-94f2f80450ee1f9b835fa5ec6d17ba917580295371a5d9dfcf72b6364686b6ed/";
-const DEFAULT_TRANSPORT = "libcurl";
+const transportSelect = document.querySelector("#transport");
 
 const statusText = document.querySelector("#status-text");
 const statusDot = document.querySelector("#status-dot");
@@ -59,7 +59,7 @@ async function initialize() {
   setStatus("Proxy ready", "ready");
 }
 
-function navigate(value) {
+function makeTransport(kind) {\n  return kind === "epoxy"\n    ? new EpoxyClient({ wisp: WISP_URL })\n    : new LibcurlClient({ wisp: WISP_URL });\n}\n\ntransportSelect.addEventListener("change", () => {\n  if (controller) controller.setTransport(makeTransport(transportSelect.value));\n});\n\nfunction navigate(value) {
   try {
     errorBox.textContent = "";
     const target = normalizeUrl(value);
