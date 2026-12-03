@@ -29,9 +29,9 @@ test("loads only the selected transport and supports runtime switching", async (
   assert.match(source, /await import\("@mercuryworkshop\/libcurl-transport"\)/);
   assert.match(source, /controller\.setTransport\(transport\)/);
   assert.match(source, /controller\.createFrame\(frame\)/);
-  assert.match(source, /await proxyFrame\.go\(target\)/);
+  assert.match(source, /await proxyFrame\.go\(target\)/);\n  assert.match(source, /retryButton\.addEventListener\("click"/);\n  assert.match(source, /connectTransport\(transportSelect\.value\)/);\n  assert.match(source, /Wisp connection failed · retry or switch transport/);
   assert.doesNotMatch(source, /frame\.src\s*=\s*controller\.prefix/);
-  assert.equal((source.match(/await transport\.init\(\)/g) || []).length, 2);
+  assert.equal((source.match(/await transport\.init\(\)/g) || []).length, 1);
   assert.match(source, /wss:\/\/novawisp\.duckdns\.org\/wisp-/);
 });
 
