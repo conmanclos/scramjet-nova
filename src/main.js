@@ -133,6 +133,7 @@ document.querySelector("#home").addEventListener("click", () => {
 
 initialize().catch((error) => {
   console.error("[NOVA Proxy] initialization failed:", error);
+  transportSelect.disabled = false;
   setStatus("Proxy initialization failed", "error");
   errorBox.textContent = error.message || String(error);
 });
