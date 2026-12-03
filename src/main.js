@@ -101,6 +101,11 @@ async function initialize() {
   controller = new Controller({
     serviceworker: sw,
     transport,
+    config: {
+      scramjetPath: "/scramjet/scramjet.js",
+      wasmPath: "/scramjet/scramjet.wasm",
+      injectPath: "/controller/controller.inject.js"
+    },
     scramjetConfig: defaultConfigDev
   });
   await controller.wait();
