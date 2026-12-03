@@ -87,6 +87,8 @@ async function initialize() {
 
   setStatus("Registering service worker…");
   const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+  // Force an update check so an older worker at the same root scope is replaced.
+  await registration.update();
   const sw = await getActiveServiceWorker(registration);
 
   transportSelect.disabled = true;
