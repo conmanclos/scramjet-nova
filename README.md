@@ -1,10 +1,13 @@
 # NOVA Proxy
 
-A local Scramjet 2.x browser client with a Wrangler Pages development path. It connects to the existing NOVA Wisp endpoint; it does not create or deploy a Wisp server.
+A local Scramjet 2.1 browser client with selectable Libcurl and Epoxy transports. Both transports use the existing NOVA Wisp WebSocket endpoint. This repository does not create, replace, or deploy a Wisp server.
 
-## Local development
+## Requirements
 
-Requirements: Node.js 20+ and npm.
+- Node.js 22.12.0 or newer
+- npm
+
+## Install and run locally
 
 ```sh
 npm install
@@ -13,20 +16,35 @@ npm run dev
 
 Open http://127.0.0.1:4173.
 
-## Run through local Wrangler
+The `predev` script copies the Scramjet and controller browser assets from the installed packages into ignored local `public/` folders before Vite starts.
+
+## Run through local Wrangler Pages
 
 ```sh
 npm run wrangler:local
 ```
 
-This builds the static site and runs `wrangler pages dev dist` locally on http://127.0.0.1:8788. It does not deploy or require Cloudflare login.
+This runs the Vite production build and then serves `dist/` locally at http://127.0.0.1:8788. It does not deploy, create a Worker, or require Cloudflare login.
 
-## Existing network endpoints
+## Existing endpoints
 
-- Wisp WebSocket: configured in `src/main.js`.
-- Epoxy transport uses that Wisp WebSocket endpoint when selected in code.
-- The separate Epoxy HTTPS URL is not used as a transport constructor URL; EpoxyClient accepts a Wisp WebSocket URL.
+- Wisp WebSocket: configured in `src/main.js` and used by both Libcurl and Epoxy.
+- Existing Epoxy HTTPS URL: not used as a transport constructor URL. The Scramjet 2.x Epoxy client is instantiated with the Wisp WebSocket URL; the HTTPS URL would only be appropriate if it serves a compatible browser module or another documented HTTP API. The app currently bundles the pinned npm transport package locally instead of guessing at the HTTPS endpoint's contents.
+
+## Dependency versions
+
+- `@mercuryworkshop/scramjet` 2.1.0
+- `@mercuryworkshop/scramjet-controller` 0.1.0
+- `@mercuryworkshop/libcurl-transport` 2.0.6
+- `@mercuryworkshop/epoxy-transport` 3.0.2
+- Vite 8.4.1
+- Wrangler 4.170.0
+
+Transport modules are dynamically imported, so the selected WebAssembly transport is loaded on demand rather than loading both transports during startup.
 
 ## Notes
 
-The first request installs and activates the service worker. Use localhost; service workers require a secure context. This repository contains package declarations, not a vendored copy of npm packages. `npm install` resolves the pinned dependencies and creates `package-lock.json` on the local machine.
+- The first visit registers and activates the service worker. The controller can initialize against the active registration without waiting for the page to receive a controller-change event.
+- Service workers require localhost or HTTPS.
+- Generated vendor assets, build output, Wrangler state, and installed dependencies are ignored by Git.
+- A package lockfile is not committed yet because dependency resolution has not been run in this environment.
