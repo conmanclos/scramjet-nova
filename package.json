@@ -17,7 +17,8 @@
     "@mercuryworkshop/epoxy-transport": "3.0.2",
     "@mercuryworkshop/libcurl-transport": "2.0.6",
     "@mercuryworkshop/scramjet": "2.1.0",
-    "@mercuryworkshop/scramjet-controller": "0.1.0"
+    "@mercuryworkshop/scramjet-controller": "0.1.0",
+    "@mercuryworkshop/scramjet-utils": "0.1.0"
   },
   "devDependencies": {
     "vite": "8.4.1",
