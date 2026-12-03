@@ -32,6 +32,7 @@ test("loads the selected transport and can recover from a failed first connectio
   assert.match(source, /controller\.createFrame\(frame\)/);
   assert.match(source, /await proxyFrame\.go\(target\)/);
   assert.match(source, /retryButton\.addEventListener\("click"/);
+  assert.match(source, /serviceWorkerRegistration = await navigator\.serviceWorker\.register\("\/sw\.js"/);
   assert.match(source, /transportSelect\.addEventListener\("change"/);
   assert.match(source, /connectTransport\(transportSelect\.value\)/);
   assert.match(source, /Wisp connection failed · retry or switch transport/);
