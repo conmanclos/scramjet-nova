@@ -5,3 +5,6 @@ packages/core/rewriter/wasm/out
 packages/core/rewriter/*.js
 packages/core/README.md
 packages/runway/coverage
+# Local environment secrets
+.env.local
+**/.env.local
